@@ -39,3 +39,17 @@ assert.equal(firstRead.epochMs,secondRead.epochMs)
 assert.deepEqual([firstRead.offsetMinutes,secondRead.offsetMinutes],[120,60])
 
 console.log('timestride workflow checks passed')
+
+import {incidents} from '../node.mjs'
+{
+  const item=JSON.stringify({start:'2026-01-01T00:00:00Z',end:'2026-01-01T01:00:00Z',label:'café'})
+  const src=new TextEncoder().encode(item+'\r\n{\n'+'a'.repeat(120)+'\n'+item)
+  const batches=[]
+  for await(const batch of incidents(Array.from(src,v=>Uint8Array.of(v)),{batchSize:3,maxLineBytes:100}))
+    batches.push(batch)
+  assert.deepEqual(batches.map(b=>b.length),[3,1])
+  assert.equal(batches[0][1].line,2)
+  assert.equal(batches[0][2].error,'line too long')
+  assert.equal(batches[1][0].line,4)
+  assert.equal(batches[1][0].end-batches[1][0].start,3600000)
+}
