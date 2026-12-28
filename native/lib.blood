@@ -1,0 +1,85 @@
+namespace timestride
+
+priv fn number(src: [u8], pos: u64, count: u64) -> i64 {
+    let v: i64 = 0
+    for j in pos..pos+count {
+        if src[j] < 48 || src[j] > 57 { return -1 }
+        v = v * 10 + src[j].to_i64() - 48
+    }
+    v
+}
+
+priv fn month_length(year: i64, month: i64) -> i64 {
+    if month == 2 {
+        if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) { return 29 }
+        return 28
+    }
+    if month == 4 || month == 6 || month == 9 || month == 11 { return 30 }
+    31
+}
+
+// Strict Gregorian timestamps with an explicit, known UTC offset.
+@export("ts_parse")
+pub fn parse(src: [u8], mut out: [i64]) -> i32 {
+    let n = src.len
+    if n < 20 || n > 29 || out.len < 2 { return -1 }
+    if src[4] != 45 || src[7] != 45 || src[10] != 84 || src[13] != 58 || src[16] != 58 { return -1 }
+    let year = number(src,0,4)
+    let month = number(src,5,2)
+    let day = number(src,8,2)
+    let h = number(src,11,2)
+    let m = number(src,14,2)
+    let s = number(src,17,2)
+    if year < 1 || month < 1 || month > 12 || day < 1 || day > month_length(year,month) { return -1 }
+    if h < 0 || h > 23 || m < 0 || m > 59 || s < 0 || s > 59 { return -1 }
+    let p: u64 = 19
+    let ms: i64 = 0
+    if src[p] == 46 {
+        p += 1
+        let start = p
+        let scale: i64 = 100
+        while p < n && src[p] >= 48 && src[p] <= 57 {
+            if scale == 0 { return -1 }
+            ms += (src[p].to_i64()-48) * scale
+            scale /= 10
+            p += 1
+        }
+        if p == start { return -1 }
+    }
+    let offset: i64 = 0
+    if p+6 == n && (src[p] == 43 || src[p] == 45) && src[p+3] == 58 {
+        let oh = number(src,p+1,2)
+        let om = number(src,p+4,2)
+        if oh < 0 || oh > 23 || om < 0 || om > 59 { return -1 }
+        offset = oh*60+om
+        if src[p] == 45 {
+            if offset == 0 { return -1 }
+            offset = -offset
+        }
+    } else if p+1 != n || src[p] != 90 { return -1 }
+    let y = year-1
+    let days = y*365+y/4-y/100+y/400-719162+day-1
+    let k: i64 = 1
+    while k < month {
+        days += month_length(year,k)
+        k += 1
+    }
+    out[0] = (((days*24+h)*60+m-offset)*60+s)*1000+ms
+    out[1] = offset
+    1
+}
+
+// Floor to a UTC-aligned bucket, including times before 1970.
+@export("ts_bucket")
+pub fn bucket(times: [i64], width: i64, mut out: [i64]) -> i32 {
+    if width < 1 || width > 86400000 || out.len < times.len { return -1 }
+    for i in 0..times.len {
+        if times[i] < -62200000000000 || times[i] > 254000000000000 { return -1 }
+    }
+    for i in 0..times.len {
+        let r = times[i] % width
+        if r < 0 { r += width }
+        out[i] = times[i]-r
+    }
+    1
+}
