@@ -95,5 +95,34 @@ export async function createTimestride(source = new URL('./timestride.wasm', imp
     }
     return parts.sort((a,b)=>a.origin-b.origin||a.start-b.start)
   }
-  return {parse,parseMany,format,partitionDays,bucket,histogram:(t,width)=>runs(t,width,0),sessions:(t,idle)=>runs(t,idle,1)}
+
+  function calendar(times,period='month'){
+    if(!(times instanceof BigInt64Array)||!['week','month','quarter','year'].includes(period))
+      throw TypeError('Use sorted Unix milliseconds and a supported UTC period')
+    const days=runs(times,86400000,0)
+    const groups=[]
+    for(let i=0;i<days.length;i+=2){
+      const day=Number(days[i]),count=Number(days[i+1])
+      const text=format(day),year=Number(text.slice(0,4)),month=Number(text.slice(5,7))
+      let start,end
+      if(period==='week'){
+        const week=7*86400000
+        start=Math.floor((day+3*86400000)/week)*week-3*86400000
+        end=start+week
+      }else{
+        const stride=period==='month'?1:period==='quarter'?3:12
+        const first=Math.floor((month-1)/stride)*stride+1
+        function stamp(y,m){
+          if(y===10000)return 253402300800000
+          return parse(String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-01T00:00:00Z').epochMs
+        }
+        start=stamp(year,first)
+        end=first+stride>12?stamp(year+1,1):stamp(year,first+stride)
+      }
+      if(groups.at(-1)?.start===start)groups.at(-1).count+=count
+      else groups.push({start,end,count})
+    }
+    return groups
+  }
+  return {calendar,parse,parseMany,format,partitionDays,bucket,histogram:(t,width)=>runs(t,width,0),sessions:(t,idle)=>runs(t,idle,1)}
 }
