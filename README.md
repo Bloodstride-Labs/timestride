@@ -16,6 +16,24 @@ Run from the repository root with Node.js 22 or newer. The result goes to standa
 
 Import the named function `run` from `./tools/analyze.mjs` for programmatic use. See [the workflow tests](tests/workflow.mjs) for input and output examples.
 
+## Same instant, different calendar dates
+
+An offset can move the calendar date without changing the instant. The
+[offset-crossing example](examples/offset-crossing.mjs) parses
+`2024-03-01T00:15:00+01:00` and `2024-02-29T23:15:00Z`, asserts that both
+produce the same `epochMs` with different `offsetMinutes`, and prints both:
+
+~~~sh
+node examples/offset-crossing.mjs
+~~~
+
+Observed output:
+
+~~~text
++01:00 -> 2024-02-29T23:15:00.000Z (1709248500000 ms, offset 60)
+Z      -> 2024-02-29T23:15:00.000Z (1709248500000 ms, offset 0)
+~~~
+
 ## Quickstart
 
 Use Node.js 22 or newer. The compiled WebAssembly module is included.
