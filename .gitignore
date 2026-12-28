@@ -1,0 +1,12 @@
+*.dll
+*.lib
+*.exp
+*.so
+*.dylib
+*.exe
+*.o
+*.obj
+*.pdb
+.blood/
+build/
+.DS_Store

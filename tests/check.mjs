@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {createTimestride} from '../web/timestride.mjs'
+const api=await createTimestride(await readFile(new URL('../web/timestride.wasm',import.meta.url)))
+for(const text of ['0001-01-01T00:00:00Z','9999-12-31T23:59:59.999Z','2024-02-29T00:00:00.1+05:30',
+  '1969-12-31T23:59:59.99-04:00','2000-02-29T20:00:00Z','1970-01-01T00:00:00+00:00'])
+  assert.equal(api.parse(text).epochMs,Date.parse(text))
+assert.deepEqual(api.parse('1970-01-01T05:30:00+05:30'),{epochMs:0,offsetMinutes:330})
+for(const bad of ['','1900-02-29T00:00:00Z','1970-01-01T00:00:00-00:00','2020-06-31T18:00:00Z',
+  '2024-01-01T24:00:00Z','2020-01-01T00:00:60Z','2020-01-01T00:00:00.1234Z','2024-02-29T00:00:00+24:00',
+  '0000-01-01T00:00:00Z','2020-01-01T00:00:00.1','2020-01-01T00:00:00.Z'])
+  assert.throws(()=>api.parse(bad))
+const times=BigInt64Array.from({length:2000},(_,i)=>BigInt((i-1000)*43200000001))
+for(const t of times)assert.equal(api.parse(new Date(Number(t)).toISOString()).epochMs,Number(t))
+for(const w of [1,997,60000,86400000]){
+  const a=times.subarray(1)
+  const result=api.bucket(a,w)
+  assert.deepEqual([...result],Array.from(a,x=>BigInt(Math.floor(Number(x)/w)*w)))
+}
+assert.deepEqual([...api.bucket(BigInt64Array.of(-1n,0n,1n),10)],[-10n,0n,0n])
+assert.throws(()=>api.bucket(times,0))
+assert.throws(()=>api.bucket(BigInt64Array.of(2n**62n),10))
+console.log('2,000 timestamp round trips, offset, rejection and bucket tests passed')

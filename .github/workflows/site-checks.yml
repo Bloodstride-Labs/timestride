@@ -1,0 +1,72 @@
+name: Site checks
+on: [pull_request, push, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: site-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate browser assets and prepare a static preview
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, shutil, subprocess
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+
+          root = pathlib.Path("web").resolve()
+          dest = pathlib.Path("preview")
+          class Check(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  for key, value in attrs:
+                      if key not in ("href", "src") or not value:
+                          continue
+                      url = urlsplit(value)
+                      if url.scheme or url.netloc or not url.path:
+                          continue
+                      target = ((root if value.startswith("/") else page.parent) / url.path.lstrip("/")).resolve()
+                      if target.is_dir():
+                          target = target / "index.html"
+                      if not target.is_relative_to(root) or not target.is_file():
+                          raise ValueError((page, value))
+
+          if not root.is_relative_to(pathlib.Path.cwd()) or not (root/"index.html").is_file():
+              raise ValueError("Missing website")
+          count = 0
+          for page in sorted(root.rglob("*")):
+              if page.is_symlink() or any(x.startswith(".") for x in page.relative_to(root).parts):
+                  raise ValueError("Unexpected hidden file or symlink")
+              if not page.is_file() or page.name in ("package.json","README.md"):
+                  continue
+              if page.suffix == ".html":
+                  Check().feed(page.read_text())
+              if page.suffix == ".json":
+                  json.loads(page.read_bytes())
+              if page.suffix in (".mjs", ".js"):
+                  subprocess.run(["node","--check",str(page)],check=True)
+              if page.suffix == ".wasm":
+                  if page.read_bytes()[:4] != b"\x00asm":
+                      raise ValueError("Invalid WebAssembly module")
+              target = dest/page.relative_to(root)
+              target.parent.mkdir(exist_ok=True,parents=True)
+              shutil.copyfile(page,target)
+              count += 1
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as report:
+              print(f"### Site checks passed\n\nChecked {count} public files. Download the preview to inspect this revision. The demo is hosted on the organization site.",file=report)
+          PY
+      - name: Attach verified files for review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: timestride-preview-${{ github.sha }}
+          path: preview/
+          if-no-files-found: error
+          retention-days: 7

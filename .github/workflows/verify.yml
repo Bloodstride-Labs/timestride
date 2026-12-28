@@ -1,0 +1,37 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check the bundled WebAssembly library
+        run: |
+          node tests/check.mjs
+          node --check web/demo.mjs
+          node tests/demo.mjs
+      - name: Install the pinned Blood toolchain
+        run: |
+          mkdir -p "$RUNNER_TEMP/blood"
+          curl --retry 3 -fsSL -o "$RUNNER_TEMP/blood.tgz" https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-linux-x86_64.tar.gz
+          echo "0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84  $RUNNER_TEMP/blood.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/blood.tgz" -C "$RUNNER_TEMP/blood"
+          find "$RUNNER_TEMP/blood" -name blood -type f -printf '%h\n' >> "$GITHUB_PATH"
+          if ! command -v wasm-ld; then sudo apt-get update && sudo apt-get install -y lld; fi
+      - name: Test native code, C ABI and rebuilt WebAssembly
+        run: |
+          cd native
+          blood --version
+          blood check
+          blood lint
+          blood test
+          blood build timestride --emit cdylib --opt 3 --emit-header ../timestride.h -o ../timestride.so
+          blood build timestride --emit cdylib --opt 3 --target wasm32-unknown-unknown -o ../web/timestride.wasm
+          cd ..
+          git diff --exit-code -- timestride.h
+          clang -Wall -Wextra -Werror -I. examples/basic.c ./timestride.so -o /tmp/timestride-example
+          LD_LIBRARY_PATH="$PWD" /tmp/timestride-example
+          node tests/check.mjs
