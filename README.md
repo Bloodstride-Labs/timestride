@@ -125,3 +125,22 @@ Use `api.parseMany(['1970-01-01T00:00:00Z','bad'])` to get a timestamp record fo
 ## Split long incidents into UTC days
 
 Pass `api.partitionDays([{id:'deploy',start:-1,end:1}])` to obtain two one-millisecond intervals. Each record has the original ID, a UTC midnight origin in Unix milliseconds and half-open relative start and end ticks. Group by origin and pass the sorted pairs to Spanstride. A midnight endpoint never creates an empty day. The default limit is 100,000 fragments. Format an absolute time with `api.format(part.origin+part.start)`. Native ts_format writes 24 ASCII bytes including milliseconds and Z, without a terminating NUL, for UTC years 0001–9999.
+
+## Use the native library from Python
+
+From a checkout with Blood 0.0.25 and Python 3.10 or later, build the shared library once. This example uses Linux. On Windows build a DLL and supply its path instead.
+
+```sh
+cd native
+blood build timestride --emit cdylib --opt 3 -o ../timestride.so
+cd ..
+python tests/binding.py ./timestride.so
+```
+
+```python
+from python.timestride import Timestride
+api = Timestride("./timestride.so")
+print(api.histogram(api.parse_many(['1969-12-31T23:59:59.999Z', '1970-01-01T00:00:00Z']), 1000))
+```
+
+Scalar parse returns integer Unix milliseconds. A failed row in parse_many returns None in its original position. Filter or repair those rows before grouping. Histogram and sessions require sorted times. Sessions use half-open row indices. Load only a trusted local build matching the bundled C header.

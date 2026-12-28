@@ -35,3 +35,4 @@ jobs:
           clang -Wall -Wextra -Werror -I. examples/basic.c ./timestride.so -o /tmp/timestride-example
           LD_LIBRARY_PATH="$PWD" /tmp/timestride-example
           node tests/check.mjs
+          python3 -B tests/binding.py ./timestride.so
