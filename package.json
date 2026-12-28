@@ -1,0 +1,25 @@
+{
+  "name": "@bloodstride-labs/timestride",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:Bloodstride-Labs/timestride",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./node.mjs",
+    "./workflow": "./tools/analyze.mjs",
+    "./kernel.wasm": "./web/timestride.wasm",
+    "./browser": "./web/timestride.mjs"
+  },
+  "files": [
+    "web/timestride.wasm",
+    "tools/analyze.mjs",
+    "node.mjs",
+    "LICENSE",
+    "README.md",
+    "web/timestride.mjs"
+  ]
+}

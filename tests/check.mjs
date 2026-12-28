@@ -25,3 +25,16 @@ assert.deepEqual([...api.bucket(BigInt64Array.of(-1n,0n,1n),10)],[-10n,0n,0n])
 assert.throws(()=>api.bucket(times,0))
 assert.throws(()=>api.bucket(BigInt64Array.of(2n**62n),10))
 console.log('2,000 timestamp round trips, offset, rejection and bucket tests passed')
+
+{
+  const t=BigInt64Array.of(-1n,0n,0n,3n,7n,31536000007n)
+  assert.deepEqual([...api.histogram(t,10)],[-10n,1n,0n,4n,31536000000n,1n])
+  assert.deepEqual([...api.sessions(t,3)],[0n,4n,4n,5n,5n,6n])
+  assert.deepEqual([...api.sessions(t,0)],[0n,1n,1n,3n,3n,4n,4n,5n,5n,6n])
+  for(const op of [api.histogram,api.sessions]){
+    assert.equal(op(new BigInt64Array(),10).length,0)
+    assert.throws(()=>op(t.slice().reverse(),1))
+    assert.throws(()=>op(t,-1))
+  }
+  assert.throws(()=>api.histogram(t,0))
+}

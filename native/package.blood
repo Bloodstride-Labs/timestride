@@ -1,1 +1,1 @@
-Package { name: "timestride", version: "0.1.0", ffi: Ffi { symbols: ["ts_parse", "ts_bucket"] } }
+Package { name: "timestride", version: "0.1.0", ffi: Ffi { symbols: ["ts_parse", "ts_bucket", "ts_runs"] } }

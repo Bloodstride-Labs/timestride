@@ -83,3 +83,36 @@ pub fn bucket(times: [i64], width: i64, mut out: [i64]) -> i32 {
     }
     1
 }
+
+// 0: sparse UTC bucket start and count. 1: half-open source row ranges.
+@export("ts_runs")
+pub fn runs(times: [i64], width: i64, mode: u32, mut out: [i64]) -> i32 {
+    let n = times.len
+    if mode > 1 || n > 2147483647 || n > out.len/2 || width < 0 ||
+       (mode == 0 && (width == 0 || width > 86400000)) { return -1 }
+    for i in 0..n {
+        if times[i] < -62200000000000 || times[i] > 254000000000000 ||
+           (i > 0 && times[i] < times[i-1]) { return -1 }
+    }
+    let used: u64 = 0
+    for i in 0..n {
+        if mode == 0 {
+            let r = times[i]%width
+            if r < 0 { r += width }
+            let start = times[i]-r
+            if used == 0 || out[used-2] != start {
+                out[used] = start
+                out[used+1] = 0
+                used += 2
+            }
+            out[used-1] += 1
+        } else {
+            if i == 0 || times[i]-times[i-1] > width {
+                out[used] = i.to_i64()
+                used += 2
+            }
+            out[used-1] = (i+1).to_i64()
+        }
+    }
+    (used/2).to_i32()
+}
