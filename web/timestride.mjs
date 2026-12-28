@@ -71,5 +71,29 @@ export async function createTimestride(source = new URL('./timestride.wasm', imp
         {epochMs:Number(triples[3*i+1]),offsetMinutes:Number(triples[3*i+2])}:null)
     })
   }
-  return {parse,parseMany,bucket,histogram:(t,width)=>runs(t,width,0),sessions:(t,idle)=>runs(t,idle,1)}
+  function format(epochMs){
+    if(!Number.isSafeInteger(epochMs))throw RangeError('Expected integer Unix milliseconds')
+    return withMemory(32,p=>{
+      if(e.ts_format(BigInt(epochMs),p,24)!==24)throw RangeError('UTC year must be 0001 through 9999')
+      return new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,24))
+    })
+  }
+  function partitionDays(items,{maxParts=100000}={}){
+    if(!Array.isArray(items)||!Number.isSafeInteger(maxParts)||maxParts<1||maxParts>1000000)
+      throw RangeError('Invalid incident or partition budget')
+    const parts=[]
+    for(const {id,start,end} of items){
+      if(typeof id!=='string'||!id||![start,end].every(Number.isSafeInteger)||start>=end||
+         start< -62135596800000||end>253402300800000)throw RangeError('Invalid incident')
+      for(let at=start;at<end;){
+        if(parts.length>=maxParts)throw RangeError('Partition limit exceeded')
+        const origin=Math.floor(at/86400000)*86400000
+        const stop=Math.min(origin+86400000,end)
+        parts.push({id,origin,start:at-origin,end:stop-origin})
+        at=stop
+      }
+    }
+    return parts.sort((a,b)=>a.origin-b.origin||a.start-b.start)
+  }
+  return {parse,parseMany,format,partitionDays,bucket,histogram:(t,width)=>runs(t,width,0),sessions:(t,idle)=>runs(t,idle,1)}
 }

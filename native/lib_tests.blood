@@ -39,3 +39,13 @@ test "batch preflight and independent errors" {
     bounds[1]=20
     assert many("1970-01-01T00:00:00Z?",bounds,mut out)==2 && out[0]==1 && out[1]==0 && out[3]==-1
 }
+
+test "negative and boundary milliseconds" {
+    let buf = Vec.filled<u8>(24,0)
+    let result = Vec.filled<i64>(2,0)
+    let times: Vec<i64> = [-62135596800000,-1,0,951782400000,253402300799999]
+    for i in 0..5 {
+        assert format_utc(times[i],mut buf)==24 && parse(buf,mut result)==1 && result[0]==times[i]
+    }
+    assert format_utc(0,mut buf[0..23])==-1
+}
