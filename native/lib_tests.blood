@@ -29,3 +29,13 @@ test "sparse counts and session boundaries" {
     assert buf[0]==-10 && buf[1]==1 && buf[2]==0 && buf[3]==4
     assert runs(times,3,1,mut buf)==2 && buf[1]==4 && buf[2]==4 && buf[3]==5
 }
+
+test "batch preflight and independent errors" {
+    let bounds: Vec<u32> = [0,20,21]
+    let out = Vec.filled<i64>(6,99)
+    assert many("1970-01-01T00:00:00Z?",bounds,mut out[0..5])==-1 && out[0]==99
+    bounds[1]=22
+    assert many("1970-01-01T00:00:00Z?",bounds,mut out)==-1 && out[0]==99
+    bounds[1]=20
+    assert many("1970-01-01T00:00:00Z?",bounds,mut out)==2 && out[0]==1 && out[1]==0 && out[3]==-1
+}

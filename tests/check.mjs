@@ -38,3 +38,10 @@ console.log('2,000 timestamp round trips, offset, rejection and bucket tests pas
   }
   assert.throws(()=>api.histogram(t,0))
 }
+
+{
+  const values=Array.from({length:10000},(_,i)=>i%37?new Date(i*937125-100000).toISOString():'bad')
+  assert.deepEqual(api.parseMany(values),values.map(v=>v==='bad'?null:api.parse(v)))
+  assert.deepEqual(api.parseMany([]),[])
+  assert.deepEqual(api.parseMany(['😎',null,'1970-01-01T01:00:00+01:00']),[null,null,{epochMs:0,offsetMinutes:60}])
+}
