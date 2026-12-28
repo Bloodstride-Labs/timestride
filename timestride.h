@@ -24,6 +24,7 @@ extern "C" {
 
 extern int32_t ts_bucket(const int64_t *times_ptr, size_t times_len, int64_t width, int64_t *out_ptr, size_t out_len);
 extern int32_t ts_parse(const uint8_t *src_ptr, size_t src_len, int64_t *out_ptr, size_t out_len);
+extern int32_t ts_runs(const int64_t *times_ptr, size_t times_len, int64_t width, uint32_t mode, int64_t *out_ptr, size_t out_len);
 
 /* Embedding runtime: a foreign thread registers its exit hook (its arena is adopted
    by its first allocation), and every refused call leaves a zero sentinel plus this

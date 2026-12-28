@@ -18,3 +18,14 @@ test "bucket floors negative times and rejects bad widths" {
     assert out[0] == -100 && out[1] == 0 && out[2] == 100
     assert bucket(v,0,mut out) == -1
 }
+
+test "sparse counts and session boundaries" {
+    let times: Vec<i64> = [-1,0,0,3,7]
+    let bad: Vec<i64> = [0,-1]
+    let buf = Vec.filled<i64>(10,99)
+    assert runs(bad,2,0,mut buf)==-1 && buf[0]==99
+    assert runs(times,2,1,mut buf[0..9])==-1 && buf[0]==99
+    assert runs(times,10,0,mut buf)==2
+    assert buf[0]==-10 && buf[1]==1 && buf[2]==0 && buf[3]==4
+    assert runs(times,3,1,mut buf)==2 && buf[1]==4 && buf[2]==4 && buf[3]==5
+}
