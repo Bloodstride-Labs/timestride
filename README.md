@@ -4,6 +4,13 @@ Compare logs recorded in different UTC offsets. Two clock readings can describe 
 
 [Interactive demo](https://bloodstride-labs.vercel.app/timestride/) · [C header](timestride.h) · [Contributing](CONTRIBUTING.md) · [Open tasks](https://github.com/Bloodstride-Labs/timestride/issues)
 
+
+**[Open the workbench · Compare event traffic in UTC](https://bloodstride-labs.vercel.app/timestride/workbench/)**
+
+Group event timestamps by minute, hour or day. Find the busiest bucket and export the counts alongside the normalized event times. Enter one timestamp per line with an explicit offset or Z. Invalid lines are listed separately. Limit 1 MiB and 50,000 events.
+
+For a local preview, run `python -m http.server 8000 --bind 127.0.0.1 --directory web` from this checkout and open [the local workbench](http://127.0.0.1:8000/workbench/). Run `node tests/workbench.mjs` to exercise the sample and error cases.
+
 ## Normalize timestamped outages for interval reporting
 
 Convert incident start and end times with different UTC offsets into a shared relative millisecond timeline. The JSON output feeds the Spanstride downtime command directly.
