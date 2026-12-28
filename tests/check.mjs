@@ -10,6 +10,10 @@ for(const bad of ['','1900-02-29T00:00:00Z','1970-01-01T00:00:00-00:00','2020-06
   '2024-01-01T24:00:00Z','2020-01-01T00:00:60Z','2020-01-01T00:00:00.1234Z','2024-02-29T00:00:00+24:00',
   '0000-01-01T00:00:00Z','2020-01-01T00:00:00.1','2020-01-01T00:00:00.Z'])
   assert.throws(()=>api.parse(bad))
+const complete='2024-02-29T12:34:56.123+05:45'
+for(let end=0;end<complete.length;end++)assert.throws(()=>api.parse(complete.slice(0,end)))
+assert.deepEqual(api.parse(complete),{epochMs:Date.parse(complete),offsetMinutes:345})
+assert.equal(api.parse('2024-03-01T00:00:00Z').epochMs,Date.parse('2024-03-01T00:00:00Z'))
 const times=BigInt64Array.from({length:2000},(_,i)=>BigInt((i-1000)*43200000001))
 for(const t of times)assert.equal(api.parse(new Date(Number(t)).toISOString()).epochMs,Number(t))
 for(const w of [1,997,60000,86400000]){
