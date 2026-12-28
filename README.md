@@ -117,3 +117,7 @@ Native callers use `ts_runs` with mode 0 or 1 respectively. Reserve two int64 sl
 Run `node tools/incidents.mjs input.ndjson > valid.ndjson 2> rejected.ndjson` in the checkout. Each line must contain start and end ISO timestamps with seconds and an explicit offset. Output contains the one-based source line and Unix millisecond endpoints. Invalid UTF-8, malformed JSON, oversized lines and reversed durations produce separate diagnostics without the incident content. A nonzero exit indicates a fatal stream error.
 
 Use `for await (const batch of incidents(chunks, {batchSize:256, maxLineBytes:65536}))` from node.mjs for a bounded mixed stream. Each endpoint passes through Blood. A final record without a newline is accepted.
+
+## Parse a timestamp column in one call
+
+Use `api.parseMany(['1970-01-01T00:00:00Z','bad'])` to get a timestamp record followed by null. Each result stays at its original row index. The incident reader sends both endpoints of each batch through this kernel together. Native ts_many takes a byte buffer and nondecreasing uint32 offsets from zero through the buffer length. Reserve three int64 values per row for status (1 or −1), epoch milliseconds and UTC offset minutes. Invalid offsets and short output buffers fail before any write. Maximum one million rows per call.

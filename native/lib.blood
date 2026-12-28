@@ -116,3 +116,23 @@ pub fn runs(times: [i64], width: i64, mode: u32, mut out: [i64]) -> i32 {
     }
     (used/2).to_i32()
 }
+
+// Cumulative byte offsets, including the initial zero. One output triple per row.
+@export("ts_many")
+pub fn many(src: [u8], offsets: [u32], mut out: [i64]) -> i32 {
+    if offsets.len == 0 || offsets.len > 1000001 || offsets[0]!=0 ||
+       offsets[offsets.len-1].to_u64()!=src.len || out.len<3*(offsets.len-1) { return -1 }
+    for i in 1..offsets.len {
+        if offsets[i]<offsets[i-1] { return -1 }
+    }
+    for i in 0..offsets.len-1 {
+        let start = offsets[i].to_u64()
+        let end = offsets[i+1].to_u64()
+        let j = 3*i
+        out[j+1]=0
+        out[j+2]=0
+        let status = parse(src[start..end],mut out[j+1..j+3])
+        out[j]=status.to_i64()
+    }
+    (offsets.len-1).to_i32()
+}
