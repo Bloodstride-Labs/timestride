@@ -109,3 +109,9 @@ api.sessions(times, 3)   // [0n, 4n, 4n, 5n]
 Use ordered Unix milliseconds. Histogram returns UTC bucket start and count pairs for populated buckets only, with widths of 1–86,400,000 ms. Sessions returns half-open input row ranges. Only gaps strictly greater than the nonnegative idle threshold split a session. Both return independent BigInt64Arrays.
 
 Native callers use `ts_runs` with mode 0 or 1 respectively. Reserve two int64 slots per timestamp in a separate buffer. Invalid input or insufficient space returns -1 before writing. Success returns the number of pairs.
+
+## Import incident logs
+
+Run `node tools/incidents.mjs input.ndjson > valid.ndjson 2> rejected.ndjson` in the checkout. Each line must contain start and end ISO timestamps with seconds and an explicit offset. Output contains the one-based source line and Unix millisecond endpoints. Invalid UTF-8, malformed JSON, oversized lines and reversed durations produce separate diagnostics without the incident content. A nonzero exit indicates a fatal stream error.
+
+Use `for await (const batch of incidents(chunks, {batchSize:256, maxLineBytes:65536}))` from node.mjs for a bounded mixed stream. Each endpoint passes through Blood. A final record without a newline is accepted.
