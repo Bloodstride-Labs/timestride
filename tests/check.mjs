@@ -57,3 +57,13 @@ console.log('2,000 timestamp round trips, offset, rejection and bucket tests pas
   assert.ok(parts.every(x=>x.id==='x'&&x.start>=0&&x.end<=86400000))
   assert.throws(()=>api.partitionDays(rows,{maxParts:29}))
 }
+
+{
+  const dates=['1969-12-31','1970-01-01','2024-02-29','2024-03-31','2024-04-01']
+  const raw=BigInt64Array.from(dates,d=>BigInt(Date.parse(d)))
+  assert.deepEqual(api.calendar(raw,'quarter').map(r=>r.count),[1,1,2,1])
+  assert.equal(api.calendar(raw,'week')[0].start,Date.parse('1969-12-29'))
+  assert.equal(api.calendar(raw,'month')[2].end,Date.parse('2024-03-01'))
+  assert.equal(api.calendar(BigInt64Array.of(253402300799999n),'year')[0].end,253402300800000)
+  assert.throws(()=>api.calendar(raw.reverse(),'month'))
+}

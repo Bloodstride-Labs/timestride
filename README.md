@@ -144,3 +144,7 @@ print(api.histogram(api.parse_many(['1969-12-31T23:59:59.999Z', '1970-01-01T00:0
 ```
 
 Scalar parse returns integer Unix milliseconds. A failed row in parse_many returns None in its original position. Filter or repair those rows before grouping. Histogram and sessions require sorted times. Sessions use half-open row indices. Load only a trusted local build matching the bundled C header.
+
+## Count events by UTC calendar period
+
+`api.calendar(times,'quarter')` accepts sorted BigInt64Array Unix milliseconds. Choose week, month, quarter or year. Groups contain inclusive start and exclusive end timestamps in milliseconds plus count. Weeks start Monday. The Blood histogram collapses rows into occupied UTC days before resolving calendar boundaries, so empty months do not consume output. UTC years 0001–9999 are supported. The end of the final period can fall outside the formatting range.
