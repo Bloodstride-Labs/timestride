@@ -4,6 +4,18 @@ Compare logs recorded in different UTC offsets. Two clock readings can describe 
 
 [Interactive demo](https://bloodstride-labs.vercel.app/timestride/) · [C header](timestride.h) · [Contributing](CONTRIBUTING.md) · [Open tasks](https://github.com/Bloodstride-Labs/timestride/issues)
 
+## Normalize timestamped outages for interval reporting
+
+Convert incident start and end times with different UTC offsets into a shared relative millisecond timeline. The JSON output feeds the Spanstride downtime command directly.
+
+~~~sh
+node tools/analyze.mjs examples/input.json
+~~~
+
+Run from the repository root with Node.js 22 or newer. The result goes to standard output. Redirect it to a new file to use it in another tool. The command accepts regular files up to 8 MiB. Use explicit offsets. originMs is the start of the reporting period. Relative endpoints must fit signed 32-bit milliseconds, about 24.85 days on either side. Outages crossing a boundary stay intact until Spanstride clips them.
+
+Import the named function `run` from `./tools/analyze.mjs` for programmatic use. See [the workflow tests](tests/workflow.mjs) for input and output examples.
+
 ## Quickstart
 
 Use Node.js 22 or newer. The compiled WebAssembly module is included.
