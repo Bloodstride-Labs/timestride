@@ -121,3 +121,7 @@ Use `for await (const batch of incidents(chunks, {batchSize:256, maxLineBytes:65
 ## Parse a timestamp column in one call
 
 Use `api.parseMany(['1970-01-01T00:00:00Z','bad'])` to get a timestamp record followed by null. Each result stays at its original row index. The incident reader sends both endpoints of each batch through this kernel together. Native ts_many takes a byte buffer and nondecreasing uint32 offsets from zero through the buffer length. Reserve three int64 values per row for status (1 or −1), epoch milliseconds and UTC offset minutes. Invalid offsets and short output buffers fail before any write. Maximum one million rows per call.
+
+## Split long incidents into UTC days
+
+Pass `api.partitionDays([{id:'deploy',start:-1,end:1}])` to obtain two one-millisecond intervals. Each record has the original ID, a UTC midnight origin in Unix milliseconds and half-open relative start and end ticks. Group by origin and pass the sorted pairs to Spanstride. A midnight endpoint never creates an empty day. The default limit is 100,000 fragments. Format an absolute time with `api.format(part.origin+part.start)`. Native ts_format writes 24 ASCII bytes including milliseconds and Z, without a terminating NUL, for UTC years 0001–9999.

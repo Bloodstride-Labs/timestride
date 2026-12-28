@@ -45,3 +45,15 @@ console.log('2,000 timestamp round trips, offset, rejection and bucket tests pas
   assert.deepEqual(api.parseMany([]),[])
   assert.deepEqual(api.parseMany(['😎',null,'1970-01-01T01:00:00+01:00']),[null,null,{epochMs:0,offsetMinutes:60}])
 }
+
+{
+  for(const t of [-62135596800000,-1,0,951782400000,253402300799999])
+    assert.equal(api.format(t),new Date(t).toISOString())
+  assert.throws(()=>api.format(253402300800000))
+  const start=Date.parse('2024-01-31T23:59:59.123Z'),end=Date.parse('2024-03-01T00:00:00Z')
+  const rows=[{id:'x',start,end}],parts=api.partitionDays(rows)
+  assert.equal(parts.length,30)
+  assert.equal(parts.reduce((sum,x)=>sum+x.end-x.start,0),end-start)
+  assert.ok(parts.every(x=>x.id==='x'&&x.start>=0&&x.end<=86400000))
+  assert.throws(()=>api.partitionDays(rows,{maxParts:29}))
+}

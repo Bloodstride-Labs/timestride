@@ -136,3 +136,51 @@ pub fn many(src: [u8], offsets: [u32], mut out: [i64]) -> i32 {
     }
     (offsets.len-1).to_i32()
 }
+
+priv fn digits(mut out: [u8], value: i64) {
+    let n=value
+    for i in 0..out.len {
+        out[out.len-i-1]=(48+n%10).to_u8()
+        n/=10
+    }
+}
+
+priv fn year_start(year: i64) -> i64 {
+    let y=year-1
+    y*365+y/4-y/100+y/400-719162
+}
+
+@export("ts_format")
+pub fn format_utc(ms: i64, mut out: [u8]) -> i32 {
+    if out.len<24 || ms < -62135596800000 || ms>253402300799999 { return -1 }
+    let sub=ms%86400000
+    if sub<0 { sub+=86400000 }
+    let day=(ms-sub)/86400000
+    let y: i64=1
+    let hi: i64=10000
+    while hi-y>1 {
+        let mid=y+(hi-y)/2
+        if year_start(mid)<=day { y=mid } else { hi=mid }
+    }
+    let m: i64=1
+    let d=day-year_start(y)+1
+    while d>month_length(y,m) {
+        d-=month_length(y,m)
+        m+=1
+    }
+    digits(mut out[0..4],y)
+    out[4]=45
+    digits(mut out[5..7],m)
+    out[7]=45
+    digits(mut out[8..10],d)
+    out[10]=84
+    digits(mut out[11..13],sub/3600000)
+    out[13]=58
+    digits(mut out[14..16],(sub/60000)%60)
+    out[16]=58
+    digits(mut out[17..19],(sub/1000)%60)
+    out[19]=46
+    digits(mut out[20..23],sub%1000)
+    out[23]=90
+    24
+}

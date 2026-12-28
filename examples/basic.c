@@ -10,5 +10,7 @@ int main(void) {
     uint32_t bounds[]={0,sizeof(text)-1};
     int64_t batch[3];
     assert(ts_many(text,sizeof(text)-1,bounds,2,batch,3)==1 && batch[1]==-1);
+    uint8_t formatted[24];
+    assert(ts_format(-1,formatted,24)==24 && formatted[22]=='9');
     return 0;
 }
