@@ -25,3 +25,6 @@ node tests/demo.mjs
 On Windows use the MSVC x64 development shell, lld-link and the Windows SDK. Build a .dll and link its .lib. Include the regenerated header and WebAssembly module when the kernel changes.
 
 Every PR must use the [template](.github/pull_request_template.md) and include verification and a mandatory AI disclosure. Read [AGENTS.md](AGENTS.md).
+## Pull request requirements
+
+Use the [PR template](.github/pull_request_template.md) and include verification results. All authors except harshitgupta31415 must declare AI use. If assisted, list the model names on a separate `Model:` line, describe their role and explain how you checked the result. Read the [submission rules](AGENTS.md#pull-requests).
