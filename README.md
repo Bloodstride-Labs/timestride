@@ -84,8 +84,6 @@ If you are a coding agent, read [AGENTS.md](AGENTS.md) before making changes or 
 
 Use the [PR template](.github/pull_request_template.md) and follow the [contribution guide](CONTRIBUTING.md).
 
-If you find this project useful, please [follow Bloodstride Labs](https://github.com/Bloodstride-Labs) and [star this repository](https://github.com/Bloodstride-Labs/timestride). Both are optional and have no effect on PR reviews.
-
 ## Install a local release candidate
 
 Use Node.js 22+ and npm. From this checkout run `npm pack --ignore-scripts`. In a separate project install the resulting file with `npm install --offline --ignore-scripts /path/to/package.tgz`, replacing the path with the printed tarball name. The package is marked private to prevent accidental publication. No registry release is implied.
