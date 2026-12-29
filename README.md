@@ -4,6 +4,9 @@ Compare logs recorded in different UTC offsets. Two clock readings can describe 
 
 [Interactive demo](https://bloodstride-labs.vercel.app/timestride/) · [C header](timestride.h) · [Contributing](CONTRIBUTING.md) · [Open tasks](https://github.com/Bloodstride-Labs/timestride/issues)
 
+**Try it offline** · [Measure an incident across a clock change](examples/first-run.mjs) · [Find an open starter task](https://github.com/Bloodstride-Labs/timestride/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+-linked%3Apr+label%3A%22good+first+issue%22)
+
+Two local readings show the same clock time. Their explicit UTC offsets put them an hour apart. From this checkout with Node.js 22+, run `node examples/first-run.mjs`. Expect `60 minutes elapsed`.
 
 **[Open the workbench · Compare event traffic in UTC](https://bloodstride-labs.vercel.app/timestride/workbench/)**
 
