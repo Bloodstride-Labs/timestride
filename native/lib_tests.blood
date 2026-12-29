@@ -49,3 +49,23 @@ test "negative and boundary milliseconds" {
     }
     assert format_utc(0,mut buf[0..23])==-1
 }
+
+test "resample shifted intervals with nulls, ties, exact sums and no gaps" {
+    let t: Vec<i64> = [-9,-9,-8,-7,1,100]
+    let vals: Vec<i32> = [9,2,5,0,8,-4]
+    let flags: Vec<u8> = [0,1,1,1,0,1]
+    let out = Vec.filled<i64>(48,83)
+    assert resample(t,vals,flags,10,1,mut out[0..47]) == -1
+    assert resample([1,0],[2,3],[],10,0,mut out) == -1
+    assert resample(t,vals,[1],10,1,mut out) == -1
+    assert resample(t,vals,flags,10,10,mut out) == -1
+    assert out[0] == 83 && out[47] == 83
+    assert resample(t,vals,flags,10,1,mut out) == 3
+    assert out[0] == -9 && out[1] == 4 && out[2] == 3 && out[3] == 7
+    assert out[4] == 2 && out[5] == 5 && out[6] == 0 && out[7] == 0
+    assert out[8] == 1 && out[9] == 1 && out[10] == 0 && out[11] == 0
+    assert out[16] == 91 && out[19] == -4
+    assert resample([0,0],[2147483647,2147483647],[],10,0,mut out) == 1
+    assert out[3] == 4294967294
+    assert resample([],[],[],1,0,mut out) == 0
+}

@@ -163,3 +163,20 @@ TSC_JS="$PWD/node_modules/typescript/lib/tsc.js" python3 tests/package_check.py
 ~~~
 
 Without TSC_JS the offline package check runs the JavaScript consumer alone.
+
+## Resample readings into fixed intervals
+
+~~~js
+import {load} from './node.mjs'
+const api = await load()
+const ticks = BigInt64Array.of(-1n, 2n, 5n, 5n)
+const values = Int32Array.of(0, 7, -2, 3)
+const bars = api.resample(ticks, values, 10, {valid:Uint8Array.of(0,1,1,1)})
+console.log(bars[1]) // start 0, rows 3, count 3, sum 8n, open 7, high 7, low -2, close 3
+~~~
+
+Use sorted Unix milliseconds and integer readings in fixed units. A 60,000 ms width with offsetMs 5,000 opens each minute at second five. Boundaries include the start and exclude the end, including before 1970. Equal timestamps keep input order. The width must be between one millisecond and one day. The offset must be nonnegative and smaller than the width.
+
+Empty intervals are omitted. A bucket containing only missing readings has a row count, zero observations, a zero sum and null prices. JavaScript sums use bigint. Python accepts None and returns integer sums. For example, call api.resample([-1, 2, 5, 5], [None, 7, -2, 3], 10) on a Timestride instance. Both adapters accept at most one million readings per call.
+
+Native ts_resample writes eight signed int64 slots per occupied interval in start, rows, count, sum, open, high, low and close order. Reserve eight slots per input row in a separate buffer. Check count before interpreting price slots. Invalid dimensions, intervals or times return −1 before writing.

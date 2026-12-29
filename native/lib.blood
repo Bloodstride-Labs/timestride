@@ -184,3 +184,45 @@ pub fn format_utc(ms: i64, mut out: [u8]) -> i32 {
     out[23]=90
     24
 }
+
+// One record per occupied interval. Slots: start, rows, observations,
+// sum, open, high, low, close. A zero observation count marks null extrema.
+// All inputs are checked before touching the caller's destination.
+@export("ts_resample")
+pub fn resample(times: [i64], values: [i32], valid: [u8], width: i64, offset: i64, mut out: [i64]) -> i32 {
+    let n = times.len
+    if n > 2147483647 || n != values.len || (valid.len != 0 && valid.len != n) ||
+       n > out.len/8 || width < 1 || width > 86400000 || offset < 0 || offset >= width { return -1 }
+    for i in 0..n {
+        if times[i] < -62200000000000 || times[i] > 254000000000000 ||
+           (i > 0 && times[i] < times[i-1]) { return -1 }
+    }
+    let count = 0u64
+    let start = 0i64
+    let at = 0u64
+    for i in 0..n {
+        if count == 0 || times[i] >= start + width {
+            let remainder = (times[i]-offset)%width
+            if remainder < 0 { remainder += width }
+            start = times[i]-remainder
+            at = count*8
+            out[at] = start
+            for j in 1..8u64 { out[at+j] = 0 }
+            count += 1
+        }
+        out[at+1] += 1
+        if valid.len != 0 && valid[i] == 0 { continue }
+        let v = values[i].to_i64()
+        if out[at+2] == 0 {
+            out[at+4] = v
+            out[at+5] = v
+            out[at+6] = v
+        }
+        if v > out[at+5] { out[at+5] = v }
+        if v < out[at+6] { out[at+6] = v }
+        out[at+2] += 1
+        out[at+3] += v
+        out[at+7] = v
+    }
+    count.to_i32()
+}

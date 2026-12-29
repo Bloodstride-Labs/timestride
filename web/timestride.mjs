@@ -124,5 +124,30 @@ export async function createTimestride(source = new URL('./timestride.wasm', imp
     }
     return groups
   }
-  return {calendar,parse,parseMany,format,partitionDays,bucket,histogram:(t,width)=>runs(t,width,0),sessions:(t,idle)=>runs(t,idle,1)}
+  function resample(times,values,widthMs,{valid=new Uint8Array(),offsetMs=0}={}){
+    if(!(times instanceof BigInt64Array)||!(values instanceof Int32Array)||!(valid instanceof Uint8Array))
+      throw TypeError('Expected BigInt64Array, Int32Array and optional Uint8Array')
+    const n=times.length
+    if(n>1000000||values.length!==n||(valid.length&&valid.length!==n)||
+       !Number.isSafeInteger(widthMs)||widthMs<1||widthMs>86400000||
+       !Number.isSafeInteger(offsetMs)||offsetMs<0||offsetMs>=widthMs)
+      throw RangeError('Invalid resample dimensions or interval')
+    if(!n)return []
+    const offset=Math.ceil((12*n+valid.length)/8)*8
+    return withMemory(offset+64*n,p=>{
+      new BigInt64Array(e.memory.buffer,p,n).set(times)
+      new Int32Array(e.memory.buffer,p+8*n,n).set(values)
+      new Uint8Array(e.memory.buffer,p+12*n,valid.length).set(valid)
+      const size=e.ts_resample(p,n,p+8*n,n,p+12*n,valid.length,BigInt(widthMs),BigInt(offsetMs),p+offset,8*n)
+      if(size<0)throw RangeError('Expected sorted timestamps in the supported range')
+      const raw=new BigInt64Array(e.memory.buffer,p+offset,8*size)
+      return Array.from({length:size},(_,i)=>{
+        const j=8*i, count=Number(raw[j+2])
+        const value=k=>count?Number(raw[j+k]):null
+        return {start:Number(raw[j]),rows:Number(raw[j+1]),count,sum:raw[j+3],
+          open:value(4),high:value(5),low:value(6),close:value(7)}
+      })
+    })
+  }
+  return {resample,calendar,parse,parseMany,format,partitionDays,bucket,histogram:(t,width)=>runs(t,width,0),sessions:(t,idle)=>runs(t,idle,1)}
 }

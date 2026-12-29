@@ -31,3 +31,5 @@ api.bucket(ticks, 1000n)
 offsets[0].epochMs
 // @ts-expect-error unsupported UTC grouping
 api.calendar(ticks, 'day')
+
+const exact: bigint = api.resample(ticks, Int32Array.of(1,2), 1000)[0].sum

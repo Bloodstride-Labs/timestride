@@ -26,6 +26,7 @@ extern int32_t ts_bucket(const int64_t *times_ptr, size_t times_len, int64_t wid
 extern int32_t ts_format(int64_t ms, uint8_t *out_ptr, size_t out_len);
 extern int32_t ts_many(const uint8_t *src_ptr, size_t src_len, const uint32_t *offsets_ptr, size_t offsets_len, int64_t *out_ptr, size_t out_len);
 extern int32_t ts_parse(const uint8_t *src_ptr, size_t src_len, int64_t *out_ptr, size_t out_len);
+extern int32_t ts_resample(const int64_t *times_ptr, size_t times_len, const int32_t *values_ptr, size_t values_len, const uint8_t *valid_ptr, size_t valid_len, int64_t width, int64_t offset, int64_t *out_ptr, size_t out_len);
 extern int32_t ts_runs(const int64_t *times_ptr, size_t times_len, int64_t width, uint32_t mode, int64_t *out_ptr, size_t out_len);
 
 /* Embedding runtime: a foreign thread registers its exit hook (its arena is adopted
