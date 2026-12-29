@@ -18,6 +18,7 @@ class Timestride:
         lib = C.CDLL(str(Path(path).resolve(strict=True)))
         for func, args in [
             (lib.ts_parse, [PTR, SIZE, PTR, SIZE]),
+            (lib.ts_resample, [PTR, SIZE, PTR, SIZE, PTR, SIZE, I64, I64, PTR, SIZE]),
             (lib.ts_format, [I64, PTR, SIZE]),
             (lib.ts_many, [PTR, SIZE, PTR, SIZE, PTR, SIZE]),
             (lib.ts_bucket, [PTR, SIZE, I64, PTR, SIZE]),
@@ -25,6 +26,31 @@ class Timestride:
         ]:
             func.argtypes, func.restype = args, C.c_int32
         self.lib = lib
+
+    def resample(self, times, values, width_ms, *, offset_ms=0):
+        """Group sorted millisecond ticks and nullable signed int32 readings."""
+        n = len(times)
+        if len(values) != n or n > 1_000_000:
+            raise ValueError("Invalid resample dimensions")
+        ticks = (I64 * n)(*map(_integer, times))
+        valid = (C.c_uint8 * n)()
+        readings = (C.c_int32 * n)()
+        for i, x in enumerate(values):
+            if x is not None:
+                if type(x) is not int or not -(1 << 31) <= x < (1 << 31):
+                    raise ValueError("Expected int32 values or None")
+                readings[i], valid[i] = x, 1
+        raw = (I64 * (8*n))()
+        size = self.lib.ts_resample(ticks, n, readings, n, valid, n, _integer(width_ms),
+                                    _integer(offset_ms), raw, len(raw))
+        if size < 0:
+            raise ValueError("Invalid interval or unordered timestamps")
+        bars = []
+        for j in range(0, size * 8, 8):
+            prices = raw[j+4:j+8] if raw[j+2] else [None] * 4
+            bars.append(dict(start=raw[j], rows=raw[j+1], count=raw[j+2], sum=raw[j+3],
+                             open=prices[0], high=prices[1], low=prices[2], close=prices[3]))
+        return bars
 
     def parse(self, text):
         if not isinstance(text, str) or not 20 <= len(text) <= 29 or not text.isascii():

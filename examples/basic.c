@@ -12,5 +12,9 @@ int main(void) {
     assert(ts_many(text,sizeof(text)-1,bounds,2,batch,3)==1 && batch[1]==-1);
     uint8_t formatted[24];
     assert(ts_format(-1,formatted,24)==24 && formatted[22]=='9');
+    int32_t amounts[]={7,0,-2};
+    int64_t bars[24];
+    assert(ts_resample(t,3,amounts,3,NULL,0,2,0,bars,24)==2);
+    assert(bars[0]==0 && bars[1]==2 && bars[4]==7 && bars[7]==0 && bars[11]==-2);
     return 0;
 }

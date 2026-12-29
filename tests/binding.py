@@ -10,6 +10,17 @@ api = Timestride(sys.argv.pop(1))
 
 
 class TestBinding(unittest.TestCase):
+    def test_resample(self):
+        bars = api.resample([-1, 0, 1, 1], [None, 3, -4, 2], 2)
+        self.assertEqual(bars[0]["start"], -2)
+        self.assertIsNone(bars[0]["open"])
+        self.assertEqual(bars[1], dict(start=0, rows=3, count=3, sum=1,
+                                      open=3, high=3, low=-4, close=2))
+        self.assertEqual(api.resample([], [], 2), [])
+        for readings in ([True], [1 << 31], [0, 0]):
+            with self.assertRaises(ValueError):
+                api.resample([0], readings, 10)
+
     def test_roundtrip(self):
         epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
         stamps = [epoch + timedelta(milliseconds=v) for v in (-62135596800000, -1, 0, 1, 253402300799999)]

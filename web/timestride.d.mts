@@ -21,7 +21,20 @@ export interface CalendarBucket {
 }
 export type Period = 'week' | 'month' | 'quarter' | 'year'
 
+export interface TimeBar {
+  start: number
+  rows: number
+  count: number
+  sum: bigint
+  open: number | null
+  high: number | null
+  low: number | null
+  close: number | null
+}
+
 export interface Timestride {
+  resample(times: BigInt64Array, values: Int32Array, widthMs: number,
+           options?: {valid?: Uint8Array, offsetMs?: number}): TimeBar[]
   parse(text: string): Timestamp
   parseMany(values: readonly string[]): (Timestamp | null)[]
   format(epochMs: number): string

@@ -67,3 +67,28 @@ console.log('2,000 timestamp round trips, offset, rejection and bucket tests pas
   assert.equal(api.calendar(BigInt64Array.of(253402300799999n),'year')[0].end,253402300800000)
   assert.throws(()=>api.calendar(raw.reverse(),'month'))
 }
+
+{
+  for(let trial=1;trial<=120;trial++){
+    const times=BigInt64Array.from({length:trial},(_,i)=>BigInt(Math.floor(i/3)*17-154))
+    const values=Int32Array.from(times,(_,i)=>i%7-4)
+    const valid=Uint8Array.from(values,(_,i)=>Number(i%5!==1))
+    const ref=new Map(),width=trial,offsetMs=trial-1
+    for(const [i,tick] of times.entries()){
+      const start=Math.floor((Number(tick)-offsetMs)/width)*width+offsetMs
+      if(!ref.has(start))ref.set(start,{start,rows:0,count:0,sum:0n,open:null,high:null,low:null,close:null})
+      const r=ref.get(start)
+      r.rows++
+      if(valid[i]){
+        const v=values[i]
+        r.count++;r.sum+=BigInt(v)
+        r.open??=v;r.close=v
+        r.high=Math.max(r.high??v,v);r.low=Math.min(r.low??v,v)
+      }
+    }
+    assert.deepEqual(api.resample(times,values,width,{valid,offsetMs}),[...ref.values()])
+  }
+  assert.throws(()=>api.resample(BigInt64Array.of(1n,0n),Int32Array.of(1,2),1))
+  assert.throws(()=>api.resample(BigInt64Array.of(1n),Int32Array.of(2),1,{offsetMs:1}))
+  console.log('120 differential resampling cases passed')
+}
