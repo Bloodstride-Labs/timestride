@@ -9,10 +9,19 @@
     "node": ">=22"
   },
   "exports": {
-    ".": "./node.mjs",
-    "./workflow": "./tools/analyze.mjs",
+    ".": {
+      "types": "./node.d.mts",
+      "default": "./node.mjs"
+    },
+    "./workflow": {
+      "types": "./tools/analyze.d.mts",
+      "default": "./tools/analyze.mjs"
+    },
     "./kernel.wasm": "./web/timestride.wasm",
-    "./browser": "./web/timestride.mjs"
+    "./browser": {
+      "types": "./web/timestride.d.mts",
+      "default": "./web/timestride.mjs"
+    }
   },
   "files": [
     "web/timestride.wasm",
@@ -20,6 +29,10 @@
     "node.mjs",
     "LICENSE",
     "README.md",
-    "web/timestride.mjs"
-  ]
+    "web/timestride.mjs",
+    "node.d.mts",
+    "web/timestride.d.mts",
+    "tools/analyze.d.mts"
+  ],
+  "types": "./node.d.mts"
 }
