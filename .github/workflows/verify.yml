@@ -13,6 +13,10 @@ jobs:
           node tests/check.mjs
           node --check web/demo.mjs
           node tests/demo.mjs
+      - name: Type-check the installed archive
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ts" --ignore-scripts --no-audit --no-fund --no-package-lock typescript@5.9.3
+          TSC_JS="$RUNNER_TEMP/ts/node_modules/typescript/lib/tsc.js" python3 tests/package_check.py
       - name: Install the pinned Blood toolchain
         run: |
           mkdir -p "$RUNNER_TEMP/blood"

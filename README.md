@@ -149,3 +149,23 @@ Scalar parse returns integer Unix milliseconds. A failed row in parse_many retur
 ## Count events by UTC calendar period
 
 `api.calendar(times,'quarter')` accepts sorted BigInt64Array Unix milliseconds. Choose week, month, quarter or year. Groups contain inclusive start and exclusive end timestamps in milliseconds plus count. Weeks start Monday. The Blood histogram collapses rows into occupied UTC days before resolving calendar boundaries, so empty months do not consume output. UTC years 0001–9999 are supported. The end of the final period can fall outside the formatting range.
+
+## TypeScript
+
+The local package includes declarations for the Node, browser and workflow entry points. Use NodeNext or bundler resolution. The browser factory accepts a URL, bytes or a compiled WebAssembly module.
+
+~~~ts
+import { load } from '@bloodstride-labs/timestride'
+
+const api = await load()
+const stamp = api.parse('2026-01-01T00:00:00Z')
+const minutes: BigInt64Array = api.bucket(BigInt64Array.of(BigInt(stamp.epochMs)), 60000)
+~~~
+
+Run the [consumer type checks](tests/types.mts) against an installed tarball with TypeScript 5.9.3. With the compiler installed locally, run the following in a POSIX shell.
+
+~~~sh
+TSC_JS="$PWD/node_modules/typescript/lib/tsc.js" python3 tests/package_check.py
+~~~
+
+Without TSC_JS the offline package check runs the JavaScript consumer alone.

@@ -35,4 +35,10 @@ with tempfile.TemporaryDirectory() as directory:
              '--no-package-lock', str(artifact)], app)
     shutil.copyfile(ROOT / 'tests' / 'consumer.mjs', app / 'consumer.mjs')
     execute(['node', 'consumer.mjs'], app)
+    if os.environ.get('TSC_JS'):
+        compiler = Path(os.environ['TSC_JS']).resolve(strict=True)
+        shutil.copyfile(ROOT / 'tests' / 'types.mts', app / 'types.mts')
+        execute(['node', str(compiler), '--strict', '--noEmit', '--target', 'ES2022',
+                 '--module', 'NodeNext', '--moduleResolution', 'NodeNext', 'types.mts'], app)
+        print('TypeScript consumer passed against installed files')
     print(package['name'], meta['version'], len(meta['files']), 'packaged files verified offline')
