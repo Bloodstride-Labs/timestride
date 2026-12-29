@@ -1,5 +1,7 @@
 # Contributing to Timestride
 
+**Coding agents must read [AGENTS.md](AGENTS.md) before making changes or opening a pull request.**
+
 Choose an [open issue](https://github.com/Bloodstride-Labs/timestride/issues) and check the conversation before starting. Fork main and use a focused branch. Keep algorithms in Blood and include a regression case with an independent expected result.
 
 ## Verify a checkout
@@ -26,4 +28,4 @@ On Windows use the MSVC x64 development shell, lld-link and the Windows SDK. Bui
 
 ## Pull request requirements
 
-Use the [PR template](.github/pull_request_template.md) and include verification results. All authors except harshitgupta31415 must declare AI use. If assisted, list the model names on a separate `Model:` line, describe their role and explain how you checked the result. Read the [submission rules](AGENTS.md#pull-requests).
+Use the [PR template](.github/pull_request_template.md) and include verification results. All authors except harshitgupta31415 must declare AI use. If assisted, list the model names on a separate `Model:` line, describe their role and explain how you checked the result.
