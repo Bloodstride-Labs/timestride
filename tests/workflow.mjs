@@ -53,3 +53,6 @@ import {incidents} from '../node.mjs'
   assert.equal(batches[1][0].line,4)
   assert.equal(batches[1][0].end-batches[1][0].start,3600000)
 }
+
+// Keep the README example executable from a fresh checkout.
+await import('../examples/first-run.mjs')
